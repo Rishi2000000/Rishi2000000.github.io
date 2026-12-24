@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>US Healthcare Claims Cost &amp; Payer Utilization Analytics — Rishi Kumar | Data Analyst</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #080a0d; --bg-elevated: #0e1217; --bg-card: rgba(15,19,24,0.88);
+      --border: rgba(255,255,255,0.09); --text: #f3f5f7; --text-muted: #a1aab6;
+      --text-subtle: #6e7784; --accent: #34d399; --accent-soft: rgba(52,211,153,0.12);
+      --accent-border: rgba(52,211,153,0.3); --warm: #f59e0b; --warm-soft: rgba(245,158,11,0.12);
+      --sky: #38bdf8; --rose: #fb7185;
+    }
+    :root[data-theme="light"] {
+      --bg: #f6f7f6; --bg-elevated: #ffffff; --bg-card: rgba(255,255,255,0.92);
+      --border: rgba(14,19,24,0.1); --text: #0e1318; --text-muted: #4b5563;
+      --text-subtle: #64707f; --accent: #059669; --accent-soft: rgba(5,150,105,0.09);
+      --accent-border: rgba(5,150,105,0.28); --warm: #d97706; --warm-soft: rgba(217,119,6,0.1);
+      --sky: #0284c7; --rose: #e11d48;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: Inter, system-ui, -apple-system, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.55;
+      background-image: radial-gradient(600px circle at 80% 5%, rgba(52,211,153,0.09), transparent 60%);
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 64px; }
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding-bottom: 20px; border-bottom: 1px solid var(--border); margin-bottom: 28px;
+    }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
+      font-size: 12px; font-weight: 600; text-decoration: none; cursor: pointer;
+      border: 1px solid var(--border); background: var(--bg-elevated); color: var(--text-muted);
+    }
+    .pill:hover { border-color: var(--accent-border); color: var(--accent); }
+    .pill.primary { background: var(--accent); color: #041b13; border-color: transparent; }
+    .badge {
+      display: inline-block; font-family: ui-monospace, monospace; font-size: 11px;
+      text-transform: uppercase; letter-spacing: 0.08em; padding: 4px 10px; border-radius: 999px;
+      color: var(--accent); background: var(--accent-soft); border: 1px solid var(--accent-border);
+    }
+    h1 { font-size: clamp(1.7rem, 3.2vw, 2.5rem); margin: 10px 0 8px; letter-spacing: -0.02em; }
+    .subtitle { color: var(--text-muted); max-width: 780px; margin: 0 0 16px; font-size: 15px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+    .tag {
+      font-family: ui-monospace, monospace; font-size: 11px; padding: 4px 10px;
+      border-radius: 6px; background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text-muted);
+    }
+    .kpis {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px; margin-bottom: 26px;
+    }
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 18px;
+    }
+    .kpi-val { font-size: 1.7rem; font-weight: 700; font-variant-numeric: tabular-nums; margin-bottom: 4px; }
+    .kpi-val.accent { color: var(--accent); }
+    .kpi-val.warm { color: var(--warm); }
+    .kpi-lbl { font-family: ui-monospace, monospace; font-size: 11px; text-transform: uppercase; color: var(--text-subtle); }
+    .kpi-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+    .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; margin-bottom: 26px; }
+    .chart-box { position: relative; height: 290px; }
+    h2 { font-size: 1.05rem; margin: 0 0 12px; font-weight: 600; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; margin-bottom: 26px; }
+    ul.insights { margin: 0; padding-left: 18px; color: var(--text-muted); font-size: 14px; }
+    ul.insights li { margin-bottom: 8px; }
+    pre {
+      margin: 0; padding: 14px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border);
+      overflow-x: auto; font-size: 12px; color: var(--text-muted); max-height: 290px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    th { font-family: ui-monospace, monospace; font-size: 11px; text-transform: uppercase; color: var(--text-subtle); }
+    .tbl-wrap { overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a class="pill" href="../../index.html">← Portfolio</a>
+        <a class="pill primary" href="https://github.com/Rishi2000000/us-healthcare-cost-utilization-analytics" target="_blank" rel="noopener noreferrer">GitHub Repo ↗</a>
+        
+      </div>
+      <button id="themeBtn" class="pill" type="button">Toggle Light/Dark</button>
+    </div>
+
+    <span class="badge">Healthcare Analytics · Revenue Cycle &amp; CPT Billing</span>
+    <h1>US Healthcare Claims Cost &amp; Payer Utilization Analytics</h1>
+    <p class="subtitle">Data cleaning and payer-mix analytics over 83,999 US medical claim lines ($12,557,361 billed) across 36 clinical specialties.</p>
+    <div class="tags"><span class="tag">Python</span><span class="tag">Pandas</span><span class="tag">SQL</span><span class="tag">Revenue Cycle</span><span class="tag">Data Hygiene</span><span class="tag">CPT Analytics</span></div>
+
+    <section class="kpis"><div class="card"><div class="kpi-val ">83,999</div><div class="kpi-lbl">Claim Lines Cleaned</div><div class="kpi-sub">5,035 unique patients</div></div><div class="card"><div class="kpi-val ">$12.56M</div><div class="kpi-lbl">Total Billed Expenses</div><div class="kpi-sub">36 clinical specialties</div></div><div class="card"><div class="kpi-val accent">57.8%</div><div class="kpi-lbl">Insurance Coverage</div><div class="kpi-sub">$7.25M insurer paid</div></div><div class="card"><div class="kpi-val warm">$1.45M</div><div class="kpi-lbl">Patient Out-of-Pocket</div><div class="kpi-sub">Co-pay &amp; deductible burden</div></div></section>
+
+    <section class="charts">
+      <div class="card">
+        <h2>Billed Expenses vs Insurance Paid by Payer ($)</h2>
+        <div class="chart-box"><canvas id="chart1"></canvas></div>
+      </div>
+      <div class="card">
+        <h2>Top CPT Procedure Groups by Billed Volume ($)</h2>
+        <div class="chart-box"><canvas id="chart2"></canvas></div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <h2>Key Analytical Findings &amp; Recommendations</h2>
+        <ul class="insights"><li>Sanitized mixed-type Adjustment columns in the raw 83,999-line CSV before aggregating payer recovery ratios.</li><li>Medicare and Commercial payers drive the bulk of billed volume while patient out-of-pocket exposure averages double-digit percentages.</li><li>CPT grouping highlights high-frequency outpatient visits vs high-ticket diagnostic/surgical specialties.</li></ul>
+      </div>
+      <div class="card">
+        <h2>Payer &amp; CPT SQL (sql/healthcare_queries.sql)</h2>
+        <pre><code>-- US Healthcare Claims Cost, Payer Coverage &amp; CPT Utilization SQL Queries
+
+-- 1. Payer Mix &amp; Insurance vs Patient Payment Split
+SELECT
+    PayerName AS payer,
+    COUNT(*) AS claim_lines,
+    ROUND(SUM(Expenses), 2) AS total_billed,
+    ROUND(SUM(Insurance_Payment), 2) AS insurance_paid,
+    ROUND(SUM(Patient_Payment), 2) AS patient_paid,
+    ROUND(100.0 * SUM(Insurance_Payment) / NULLIF(SUM(Expenses), 0), 1) AS insurance_coverage_pct
+FROM claims
+GROUP BY PayerName
+ORDER BY total_billed DESC;
+
+-- 2. Top CPT Groups by Billed Volume
+SELECT
+    CptGrouping AS cpt_group,
+    COUNT(*) AS claim_lines,
+    ROUND(SUM(Expenses), 2) AS total_billed,
+    ROUND(AVG(Expenses), 2) AS avg_claim_cost
+FROM claims
+GROUP BY CptGrouping
+ORDER BY total_billed DESC
+LIMIT 8;
+</code></pre>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Payer Mix &amp; Coverage Summary</h2>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Payer</th><th>Claims</th><th>Total Billed ($)</th><th>Insurance Paid ($)</th><th>Patient Paid ($)</th><th>Coverage %</th></tr></thead>
+          <tbody><tr><td>Medicare</td><td>41368</td><td>$6,685,879</td><td>$3,764,540</td><td>$860,190</td><td>56.3%</td></tr><tr><td>Commercial</td><td>36501</td><td>$5,061,254</td><td>$3,237,339</td><td>$331,887</td><td>64.0%</td></tr><tr><td>Medicaid</td><td>2432</td><td>$710,430</td><td>$207,388</td><td>$237,143</td><td>29.2%</td></tr><tr><td>Other</td><td>630</td><td>$99,798</td><td>$43,637</td><td>$22,955</td><td>43.7%</td></tr><tr><td>nan</td><td>3068</td><td>$0</td><td>$0</td><td>$0</td><td>nan%</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const SPEC = {"chart1": {"title": "Billed Expenses vs Insurance Paid by Payer ($)", "type": "bar", "labels": ["Medicare", "Commercial", "Medicaid", "Other", NaN], "datasets": [{"label": "Total Billed ($)", "data": [6685878.57, 5061254.34, 710429.64, 99798.38, 0.0], "color": "#38bdf8"}, {"label": "Insurance Paid ($)", "data": [3764540.0, 3237339.0, 207388.0, 43637.0, 0.0], "color": "#34d399"}]}, "chart2": {"title": "Top CPT Procedure Groups by Billed Volume ($)", "type": "bar", "horizontal": true, "labels": ["Hospital", "Radiology", "Surgery", "CPT Cat II Codes", "Office", "Medicine", "PathLab", "HCPCS Level II Codes"], "datasets": [{"label": "Billed ($)", "data": [7057146.07, 1375135.71, 1354568.95, 1337624.43, 408301.03, 386718.19, 309466.97, 165123.08], "color": "#f59e0b"}]}};
+    const btn = document.getElementById('themeBtn');
+    const saved = localStorage.getItem('theme') || 'dark';
+    document.documentElement.setAttribute('data-theme', saved);
+    btn.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+      renderCharts();
+    });
+
+    let c1, c2;
+    function renderCharts() {
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      const txt = isLight ? '#4b5563' : '#a1aab6';
+      const grid = isLight ? 'rgba(14,19,24,0.08)' : 'rgba(255,255,255,0.08)';
+      if (c1) c1.destroy();
+      if (c2) c2.destroy();
+
+      const palette = ['#34d399', '#f59e0b', '#38bdf8', '#a78bfa', '#fb7185', '#2dd4bf'];
+      const makeCfg = (ch) => ({
+        type: ch.type,
+        data: {
+          labels: ch.labels,
+          datasets: ch.datasets.map((ds, i) => ({
+            label: ds.label,
+            data: ds.data,
+            backgroundColor: ch.type === 'doughnut' ? palette : (ds.color || palette[i % palette.length] + 'bb'),
+            borderColor: ch.type === 'doughnut' ? 'transparent' : (ds.color || palette[i % palette.length]),
+            borderWidth: ch.type === 'line' ? 2.5 : 1,
+            tension: 0.32,
+            borderRadius: ch.type === 'bar' ? 6 : 0,
+            fill: ch.type === 'line' ? false : true,
+          }))
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          indexAxis: ch.horizontal ? 'y' : 'x',
+          plugins: {
+            legend: { labels: { color: txt, boxWidth: 12 } }
+          },
+          scales: ch.type === 'doughnut' ? {} : {
+            x: { ticks: { color: txt }, grid: { color: grid } },
+            y: { ticks: { color: txt }, grid: { color: grid } }
+          }
+        }
+      });
+      c1 = new Chart(document.getElementById('chart1'), makeCfg(SPEC.chart1));
+      c2 = new Chart(document.getElementById('chart2'), makeCfg(SPEC.chart2));
+    }
+    renderCharts();
+  </script>
+</body>
+</html>

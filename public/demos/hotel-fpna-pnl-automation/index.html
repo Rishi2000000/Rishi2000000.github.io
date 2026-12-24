@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hotel FP&amp;A &amp; Monthly P&amp;L MIS Automation — Rishi Kumar | Data Analyst</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #080a0d; --bg-elevated: #0e1217; --bg-card: rgba(15,19,24,0.88);
+      --border: rgba(255,255,255,0.09); --text: #f3f5f7; --text-muted: #a1aab6;
+      --text-subtle: #6e7784; --accent: #34d399; --accent-soft: rgba(52,211,153,0.12);
+      --accent-border: rgba(52,211,153,0.3); --warm: #f59e0b; --warm-soft: rgba(245,158,11,0.12);
+      --sky: #38bdf8; --rose: #fb7185;
+    }
+    :root[data-theme="light"] {
+      --bg: #f6f7f6; --bg-elevated: #ffffff; --bg-card: rgba(255,255,255,0.92);
+      --border: rgba(14,19,24,0.1); --text: #0e1318; --text-muted: #4b5563;
+      --text-subtle: #64707f; --accent: #059669; --accent-soft: rgba(5,150,105,0.09);
+      --accent-border: rgba(5,150,105,0.28); --warm: #d97706; --warm-soft: rgba(217,119,6,0.1);
+      --sky: #0284c7; --rose: #e11d48;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: Inter, system-ui, -apple-system, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.55;
+      background-image: radial-gradient(600px circle at 80% 5%, rgba(52,211,153,0.09), transparent 60%);
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 64px; }
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding-bottom: 20px; border-bottom: 1px solid var(--border); margin-bottom: 28px;
+    }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
+      font-size: 12px; font-weight: 600; text-decoration: none; cursor: pointer;
+      border: 1px solid var(--border); background: var(--bg-elevated); color: var(--text-muted);
+    }
+    .pill:hover { border-color: var(--accent-border); color: var(--accent); }
+    .pill.primary { background: var(--accent); color: #041b13; border-color: transparent; }
+    .badge {
+      display: inline-block; font-family: ui-monospace, monospace; font-size: 11px;
+      text-transform: uppercase; letter-spacing: 0.08em; padding: 4px 10px; border-radius: 999px;
+      color: var(--accent); background: var(--accent-soft); border: 1px solid var(--accent-border);
+    }
+    h1 { font-size: clamp(1.7rem, 3.2vw, 2.5rem); margin: 10px 0 8px; letter-spacing: -0.02em; }
+    .subtitle { color: var(--text-muted); max-width: 780px; margin: 0 0 16px; font-size: 15px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+    .tag {
+      font-family: ui-monospace, monospace; font-size: 11px; padding: 4px 10px;
+      border-radius: 6px; background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text-muted);
+    }
+    .kpis {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px; margin-bottom: 26px;
+    }
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 18px;
+    }
+    .kpi-val { font-size: 1.7rem; font-weight: 700; font-variant-numeric: tabular-nums; margin-bottom: 4px; }
+    .kpi-val.accent { color: var(--accent); }
+    .kpi-val.warm { color: var(--warm); }
+    .kpi-lbl { font-family: ui-monospace, monospace; font-size: 11px; text-transform: uppercase; color: var(--text-subtle); }
+    .kpi-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+    .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; margin-bottom: 26px; }
+    .chart-box { position: relative; height: 290px; }
+    h2 { font-size: 1.05rem; margin: 0 0 12px; font-weight: 600; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; margin-bottom: 26px; }
+    ul.insights { margin: 0; padding-left: 18px; color: var(--text-muted); font-size: 14px; }
+    ul.insights li { margin-bottom: 8px; }
+    pre {
+      margin: 0; padding: 14px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border);
+      overflow-x: auto; font-size: 12px; color: var(--text-muted); max-height: 290px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    th { font-family: ui-monospace, monospace; font-size: 11px; text-transform: uppercase; color: var(--text-subtle); }
+    .tbl-wrap { overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a class="pill" href="../../index.html">← Portfolio</a>
+        <a class="pill primary" href="https://github.com/Rishi2000000/hotel-fpna-pnl-automation" target="_blank" rel="noopener noreferrer">GitHub Repo ↗</a>
+        
+      </div>
+      <button id="themeBtn" class="pill" type="button">Toggle Light/Dark</button>
+    </div>
+
+    <span class="badge">Hospitality Finance · Automated MIS &amp; Reconciliation</span>
+    <h1>Hotel FP&amp;A &amp; Monthly P&amp;L MIS Automation</h1>
+    <p class="subtitle">Automated multi-property GL-to-FSLI consolidation and Actual vs. Budget P&amp;L variance pack across 6 synthetic properties (480 GL line items, 100% audit reconciliation).</p>
+    <div class="tags"><span class="tag">Python</span><span class="tag">Pandas</span><span class="tag">OpenPyXL</span><span class="tag">SQLite</span><span class="tag">FP&amp;A Variance</span><span class="tag">GL Reconciliation</span></div>
+
+    <section class="kpis"><div class="card"><div class="kpi-val ">INR 89.57M</div><div class="kpi-lbl">Total Actual Revenue</div><div class="kpi-sub">Budget: INR 88.83M (+0.83%)</div></div><div class="card"><div class="kpi-val accent">INR 51.06M</div><div class="kpi-lbl">Gross Operating Profit</div><div class="kpi-sub">Portfolio GOP: 57.0%</div></div><div class="card"><div class="kpi-val accent">100.0%</div><div class="kpi-lbl">GL Reconciliation Audit</div><div class="kpi-sub">0 unmapped GL rows</div></div><div class="card"><div class="kpi-val ">6</div><div class="kpi-lbl">Properties Consolidated</div><div class="kpi-sub">Automated Excel MIS output</div></div></section>
+
+    <section class="charts">
+      <div class="card">
+        <h2>Actual vs Budget Revenue by Property (INR M)</h2>
+        <div class="chart-box"><canvas id="chart1"></canvas></div>
+      </div>
+      <div class="card">
+        <h2>Monthly GOP Trend: Actual vs Budget (INR M)</h2>
+        <div class="chart-box"><canvas id="chart2"></canvas></div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <h2>Key Analytical Findings &amp; Recommendations</h2>
+        <ul class="insights"><li>SQLite pre-close audit gate verifies 100% GL-to-FSLI mapping coverage before generating department P&amp;L tables.</li><li>Consolidates Rooms, F&amp;B, Banquet, Engineering, and Corporate Fee lines into a formatted Excel MIS pack in seconds.</li><li>Built on 100% synthetic multi-property data to replicate real hospitality FP&amp;A workflows safely.</li></ul>
+      </div>
+      <div class="card">
+        <h2>Automated GL Audit &amp; Rollup (src/pnl_pipeline.py)</h2>
+        <pre><code>04-01&quot;, periods=8, freq=&quot;MS&quot;)  # FY27 Apr-Nov
+
+    records = []
+    for p_code, p_name, zone, keys in properties:
+        scale = keys * 6200.0  # monthly room rev scale in INR
+        for m_dt in months:
+            season = 1.15 if m_dt.month in (10, 11) else (0.90 if m_dt.month in (6, 7, 8) else 1.0)
+            for gl_code, fsli, cat, dept, weight in fsli_lines:
+                budget = round(scale * weight * season * rng.uniform(0.96, 1.04), 2)
+                perf = rng.uniform(0.93, 1.09) if cat == &quot;Revenue&quot; else rng.uniform(0.92, 1.07)
+                actual = round(budget * perf, 2)
+                records.append(
+                    {
+                        &quot;property_code&quot;: p_code,
+                        &quot;property_name&quot;: p_name,
+                        &quot;zone&quot;: zone,
+                        &quot;room_keys&quot;: keys,
+                        &quot;month&quot;: m_dt.strftime(&quot;%Y-%m&quot;),
+                        &quot;gl_code&quot;: gl_code,
+                        &quot;fsli_name&quot;: fsli,
+                        &quot;category&quot;: cat,
+                        &quot;department&quot;: dept,
+                        &quot;actual_inr&quot;: actual,
+                        &quot;budget_inr&quot;: budget,
+                    }
+                )
+    gl_df = pd.DataFrame(records)
+    mapping_df = pd.DataFrame(
+        [{&quot;gl_code&quot;: g, &quot;fsli_name&quot;: f, &quot;category&quot;: c, &quot;department&quot;: d} for g, f, c, d, _ in fsli_lines]
+    )
+    return gl_df, mapping_df
+
+
+def run_pipeline() -&gt; dict:
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    OUT_DIR.mkdir(parent</code></pre>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Property-Level P&amp;L &amp; GOP Variance</h2>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Property</th><th>Zone</th><th>Actual Rev (M)</th><th>Actual GOP (M)</th><th>GOP %</th><th>GOP Var %</th></tr></thead>
+          <tbody><tr><td>Harbor Luxury Mumbai</td><td>West</td><td>25.48</td><td>14.6</td><td>57.3%</td><td>+2.4%</td></tr><tr><td>Metro Business Delhi</td><td>North</td><td>16.4</td><td>9.2</td><td>56.1%</td><td>+0.5%</td></tr><tr><td>TechPark Suites Bengaluru</td><td>South</td><td>14.48</td><td>8.18</td><td>56.5%</td><td>-0.8%</td></tr><tr><td>CyberCity Inn Hyderabad</td><td>South</td><td>12.74</td><td>7.27</td><td>57.1%</td><td>+2.0%</td></tr><tr><td>Coastal Resort Goa</td><td>West</td><td>11.29</td><td>6.57</td><td>58.2%</td><td>+4.1%</td></tr><tr><td>Heritage Palace Jaipur</td><td>North</td><td>9.18</td><td>5.23</td><td>57.0%</td><td>+3.3%</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const SPEC = {"chart1": {"title": "Actual vs Budget Revenue by Property (INR M)", "type": "bar", "labels": ["Harbor Luxury Mumbai", "Metro Business Delhi", "TechPark Suites Bengaluru", "CyberCity Inn Hyderabad", "Coastal Resort Goa", "Heritage Palace Jaipur"], "datasets": [{"label": "Actual Rev (M)", "data": [25.48, 16.4, 14.48, 12.74, 11.29, 9.18], "color": "#34d399"}, {"label": "Budget Rev (M)", "data": [25.18, 16.4, 14.56, 12.6, 11.09, 9.0], "color": "#38bdf8"}]}, "chart2": {"title": "Monthly GOP Trend: Actual vs Budget (INR M)", "type": "line", "labels": ["2026-04", "2026-05", "2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11"], "datasets": [{"label": "Actual GOP (M)", "data": [6.34, 6.27, 5.71, 5.69, 5.76, 6.38, 7.56, 7.34], "color": "#34d399"}, {"label": "Budget GOP (M)", "data": [6.47, 6.26, 5.55, 5.63, 5.56, 6.2, 7.24, 7.27], "color": "#f59e0b"}]}};
+    const btn = document.getElementById('themeBtn');
+    const saved = localStorage.getItem('theme') || 'dark';
+    document.documentElement.setAttribute('data-theme', saved);
+    btn.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+      renderCharts();
+    });
+
+    let c1, c2;
+    function renderCharts() {
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      const txt = isLight ? '#4b5563' : '#a1aab6';
+      const grid = isLight ? 'rgba(14,19,24,0.08)' : 'rgba(255,255,255,0.08)';
+      if (c1) c1.destroy();
+      if (c2) c2.destroy();
+
+      const palette = ['#34d399', '#f59e0b', '#38bdf8', '#a78bfa', '#fb7185', '#2dd4bf'];
+      const makeCfg = (ch) => ({
+        type: ch.type,
+        data: {
+          labels: ch.labels,
+          datasets: ch.datasets.map((ds, i) => ({
+            label: ds.label,
+            data: ds.data,
+            backgroundColor: ch.type === 'doughnut' ? palette : (ds.color || palette[i % palette.length] + 'bb'),
+            borderColor: ch.type === 'doughnut' ? 'transparent' : (ds.color || palette[i % palette.length]),
+            borderWidth: ch.type === 'line' ? 2.5 : 1,
+            tension: 0.32,
+            borderRadius: ch.type === 'bar' ? 6 : 0,
+            fill: ch.type === 'line' ? false : true,
+          }))
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          indexAxis: ch.horizontal ? 'y' : 'x',
+          plugins: {
+            legend: { labels: { color: txt, boxWidth: 12 } }
+          },
+          scales: ch.type === 'doughnut' ? {} : {
+            x: { ticks: { color: txt }, grid: { color: grid } },
+            y: { ticks: { color: txt }, grid: { color: grid } }
+          }
+        }
+      });
+      c1 = new Chart(document.getElementById('chart1'), makeCfg(SPEC.chart1));
+      c2 = new Chart(document.getElementById('chart2'), makeCfg(SPEC.chart2));
+    }
+    renderCharts();
+  </script>
+</body>
+</html>

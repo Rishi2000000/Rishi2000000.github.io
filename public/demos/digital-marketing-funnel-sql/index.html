@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digital Marketing Funnel &amp; Attribution (Clique Bait SQL) — Rishi Kumar | Data Analyst</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #080a0d; --bg-elevated: #0e1217; --bg-card: rgba(15,19,24,0.88);
+      --border: rgba(255,255,255,0.09); --text: #f3f5f7; --text-muted: #a1aab6;
+      --text-subtle: #6e7784; --accent: #34d399; --accent-soft: rgba(52,211,153,0.12);
+      --accent-border: rgba(52,211,153,0.3); --warm: #f59e0b; --warm-soft: rgba(245,158,11,0.12);
+      --sky: #38bdf8; --rose: #fb7185;
+    }
+    :root[data-theme="light"] {
+      --bg: #f6f7f6; --bg-elevated: #ffffff; --bg-card: rgba(255,255,255,0.92);
+      --border: rgba(14,19,24,0.1); --text: #0e1318; --text-muted: #4b5563;
+      --text-subtle: #64707f; --accent: #059669; --accent-soft: rgba(5,150,105,0.09);
+      --accent-border: rgba(5,150,105,0.28); --warm: #d97706; --warm-soft: rgba(217,119,6,0.1);
+      --sky: #0284c7; --rose: #e11d48;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: Inter, system-ui, -apple-system, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.55;
+      background-image: radial-gradient(600px circle at 80% 5%, rgba(52,211,153,0.09), transparent 60%);
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 64px; }
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding-bottom: 20px; border-bottom: 1px solid var(--border); margin-bottom: 28px;
+    }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
+      font-size: 12px; font-weight: 600; text-decoration: none; cursor: pointer;
+      border: 1px solid var(--border); background: var(--bg-elevated); color: var(--text-muted);
+    }
+    .pill:hover { border-color: var(--accent-border); color: var(--accent); }
+    .pill.primary { background: var(--accent); color: #041b13; border-color: transparent; }
+    .badge {
+      display: inline-block; font-family: ui-monospace, monospace; font-size: 11px;
+      text-transform: uppercase; letter-spacing: 0.08em; padding: 4px 10px; border-radius: 999px;
+      color: var(--accent); background: var(--accent-soft); border: 1px solid var(--accent-border);
+    }
+    h1 { font-size: clamp(1.7rem, 3.2vw, 2.5rem); margin: 10px 0 8px; letter-spacing: -0.02em; }
+    .subtitle { color: var(--text-muted); max-width: 780px; margin: 0 0 16px; font-size: 15px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+    .tag {
+      font-family: ui-monospace, monospace; font-size: 11px; padding: 4px 10px;
+      border-radius: 6px; background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text-muted);
+    }
+    .kpis {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px; margin-bottom: 26px;
+    }
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 18px;
+    }
+    .kpi-val { font-size: 1.7rem; font-weight: 700; font-variant-numeric: tabular-nums; margin-bottom: 4px; }
+    .kpi-val.accent { color: var(--accent); }
+    .kpi-val.warm { color: var(--warm); }
+    .kpi-lbl { font-family: ui-monospace, monospace; font-size: 11px; text-transform: uppercase; color: var(--text-subtle); }
+    .kpi-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+    .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; margin-bottom: 26px; }
+    .chart-box { position: relative; height: 290px; }
+    h2 { font-size: 1.05rem; margin: 0 0 12px; font-weight: 600; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; margin-bottom: 26px; }
+    ul.insights { margin: 0; padding-left: 18px; color: var(--text-muted); font-size: 14px; }
+    ul.insights li { margin-bottom: 8px; }
+    pre {
+      margin: 0; padding: 14px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border);
+      overflow-x: auto; font-size: 12px; color: var(--text-muted); max-height: 290px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    th { font-family: ui-monospace, monospace; font-size: 11px; text-transform: uppercase; color: var(--text-subtle); }
+    .tbl-wrap { overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a class="pill" href="../../index.html">← Portfolio</a>
+        <a class="pill primary" href="https://github.com/Rishi2000000/digital-marketing-funnel-sql" target="_blank" rel="noopener noreferrer">GitHub Repo ↗</a>
+        
+      </div>
+      <button id="themeBtn" class="pill" type="button">Toggle Light/Dark</button>
+    </div>
+
+    <span class="badge">SQL Analytics · Clickstream &amp; Conversion Funnel</span>
+    <h1>Digital Marketing Funnel &amp; Attribution (Clique Bait SQL)</h1>
+    <p class="subtitle">End-to-end SQL clickstream conversion analysis across 6,500 visits tracking Page Views -&gt; Add to Cart -&gt; Purchase drop-off and campaign CPA.</p>
+    <div class="tags"><span class="tag">SQL</span><span class="tag">CTEs &amp; Window Functions</span><span class="tag">Python</span><span class="tag">SQLite</span><span class="tag">Funnel Analytics</span><span class="tag">Attribution</span></div>
+
+    <section class="kpis"><div class="card"><div class="kpi-val ">6,500</div><div class="kpi-lbl">Total Sessions</div><div class="kpi-sub">4,963 cart sessions</div></div><div class="card"><div class="kpi-val ">76.35%</div><div class="kpi-lbl">Visit-to-Cart Rate</div><div class="kpi-sub">Top-of-funnel engagement</div></div><div class="card"><div class="kpi-val accent">50.02%</div><div class="kpi-lbl">Overall Purchase Conv</div><div class="kpi-sub">3,251 orders</div></div><div class="card"><div class="kpi-val warm">34.5%</div><div class="kpi-lbl">Cart Abandonment</div><div class="kpi-sub">Checkout recovery target</div></div></section>
+
+    <section class="charts">
+      <div class="card">
+        <h2>Campaign Conversion Rate (%)</h2>
+        <div class="chart-box"><canvas id="chart1"></canvas></div>
+      </div>
+      <div class="card">
+        <h2>Product Purchases vs Abandoned Carts</h2>
+        <div class="chart-box"><canvas id="chart2"></canvas></div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <h2>Key Analytical Findings &amp; Recommendations</h2>
+        <ul class="insights"><li>Rebuilt missing SQL logic using CTEs and conditional aggregation across normalized event, campaign, and product tables.</li><li>Half-Off and BOGOF promotional campaigns materially outperform baseline organic traffic in checkout completion.</li><li>Pinpoints SKU-level cart abandonment gaps to prioritize triggered checkout reminders.</li></ul>
+      </div>
+      <div class="card">
+        <h2>Clique Bait Funnel SQL (sql/clique_bait_funnel.sql)</h2>
+        <pre><code>-- Verified Clique Bait Digital Marketing Funnel &amp; Attribution SQL Queries
+
+-- 1. Overall Funnel Drop-off (Visit -&gt; Cart -&gt; Purchase)
+SELECT
+    COUNT(DISTINCT visit_id) AS total_visits,
+    COUNT(DISTINCT CASE WHEN event_type = &#x27;Add to Cart&#x27; THEN visit_id END) AS cart_visits,
+    COUNT(DISTINCT CASE WHEN event_type = &#x27;Purchase&#x27; THEN visit_id END) AS purchase_visits,
+    ROUND(100.0 * COUNT(DISTINCT CASE WHEN event_type = &#x27;Purchase&#x27; THEN visit_id END) /
+          COUNT(DISTINCT visit_id), 2) AS overall_conversion_pct
+FROM events;
+
+-- 2. Product-Level View, Cart, Abandonment &amp; Conversion Ranking
+WITH visit_orders AS (
+    SELECT DISTINCT visit_id, 1 AS is_ordered
+    FROM events
+    WHERE event_type = &#x27;Purchase&#x27;
+)
+SELECT
+    p.product_name,
+    p.category,
+    SUM(CASE WHEN e.event_type = &#x27;Page View&#x27; THEN 1 ELSE 0 END) AS views,
+    SUM(CASE WHEN e.event_type = &#x27;Add to Cart&#x27; THEN 1 ELSE 0 END) AS cart_adds,
+    SUM(CASE WHEN e.event_type = &#x27;Add to Cart&#x27; AND COALESCE(vo.is_ordered, 0) = 1 THEN 1 ELSE 0 END) AS purchases,
+    SUM(CASE WHEN e.event_type = &#x27;Add to Cart&#x27; AND COALESCE(vo.is_ordered, 0) = 0 THEN 1 ELSE 0 END) AS abandoned
+FROM events e
+JOIN products p ON e.product_id = p.product_id
+LEFT JOIN visit_orders vo ON e.visit_id = vo.visit_id
+GROUP BY p.product_name, p.category
+ORDER BY purchases DESC;
+
+-- 3. Campaign Conversion &amp; CPA Comparison
+SELECT
+    c.campaign_name,
+    COUNT(DISTINCT e.visit_id) AS visits,
+    COUNT(DISTINCT CASE WHEN e.event_type = &#x27;Purchase&#x27; THEN e.visit_id END) AS purchases,
+    ROUND(100.0 * COUNT(DISTINCT CASE WHEN e.event_type = &#x27;Purchase&#x27; TH</code></pre>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Product Funnel Breakdown</h2>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Product</th><th>Category</th><th>Page Views</th><th>Cart Adds</th><th>Purchases</th><th>View-to-Buy %</th></tr></thead>
+          <tbody><tr><td>Kingfish</td><td>Fish</td><td>1463</td><td>863</td><td>517</td><td>35.34%</td></tr><tr><td>Lobster</td><td>Shellfish</td><td>1467</td><td>835</td><td>515</td><td>35.11%</td></tr><tr><td>Abalone</td><td>Shellfish</td><td>1468</td><td>837</td><td>491</td><td>33.45%</td></tr><tr><td>Black Truffle</td><td>Luxury</td><td>1442</td><td>825</td><td>487</td><td>33.77%</td></tr><tr><td>Salmon</td><td>Fish</td><td>1504</td><td>873</td><td>485</td><td>32.25%</td></tr><tr><td>Tuna</td><td>Fish</td><td>1400</td><td>810</td><td>483</td><td>34.5%</td></tr><tr><td>Oyster</td><td>Shellfish</td><td>1468</td><td>816</td><td>475</td><td>32.36%</td></tr><tr><td>Crab</td><td>Shellfish</td><td>1449</td><td>814</td><td>470</td><td>32.44%</td></tr><tr><td>Russian Caviar</td><td>Luxury</td><td>1432</td><td>794</td><td>459</td><td>32.05%</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const SPEC = {"chart1": {"title": "Campaign Conversion Rate (%)", "type": "bar", "labels": ["Half Off - Treat Your Shellf", "BOGOF - Fishing For Compliments", "25% Off - Living The Dream", "Organic / Direct"], "datasets": [{"label": "Conversion %", "data": [60.25, 52.59, 43.1, 40.08]}]}, "chart2": {"title": "Product Purchases vs Abandoned Carts", "type": "bar", "labels": ["Kingfish", "Lobster", "Abalone", "Black Truffle", "Salmon", "Tuna", "Oyster", "Crab", "Russian Caviar"], "datasets": [{"label": "Purchased", "data": [517, 515, 491, 487, 485, 483, 475, 470, 459], "color": "#34d399"}, {"label": "Abandoned", "data": [346, 320, 346, 338, 388, 327, 341, 344, 335], "color": "#fb7185"}]}};
+    const btn = document.getElementById('themeBtn');
+    const saved = localStorage.getItem('theme') || 'dark';
+    document.documentElement.setAttribute('data-theme', saved);
+    btn.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+      renderCharts();
+    });
+
+    let c1, c2;
+    function renderCharts() {
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      const txt = isLight ? '#4b5563' : '#a1aab6';
+      const grid = isLight ? 'rgba(14,19,24,0.08)' : 'rgba(255,255,255,0.08)';
+      if (c1) c1.destroy();
+      if (c2) c2.destroy();
+
+      const palette = ['#34d399', '#f59e0b', '#38bdf8', '#a78bfa', '#fb7185', '#2dd4bf'];
+      const makeCfg = (ch) => ({
+        type: ch.type,
+        data: {
+          labels: ch.labels,
+          datasets: ch.datasets.map((ds, i) => ({
+            label: ds.label,
+            data: ds.data,
+            backgroundColor: ch.type === 'doughnut' ? palette : (ds.color || palette[i % palette.length] + 'bb'),
+            borderColor: ch.type === 'doughnut' ? 'transparent' : (ds.color || palette[i % palette.length]),
+            borderWidth: ch.type === 'line' ? 2.5 : 1,
+            tension: 0.32,
+            borderRadius: ch.type === 'bar' ? 6 : 0,
+            fill: ch.type === 'line' ? false : true,
+          }))
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          indexAxis: ch.horizontal ? 'y' : 'x',
+          plugins: {
+            legend: { labels: { color: txt, boxWidth: 12 } }
+          },
+          scales: ch.type === 'doughnut' ? {} : {
+            x: { ticks: { color: txt }, grid: { color: grid } },
+            y: { ticks: { color: txt }, grid: { color: grid } }
+          }
+        }
+      });
+      c1 = new Chart(document.getElementById('chart1'), makeCfg(SPEC.chart1));
+      c2 = new Chart(document.getElementById('chart2'), makeCfg(SPEC.chart2));
+    }
+    renderCharts();
+  </script>
+</body>
+</html>

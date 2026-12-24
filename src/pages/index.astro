@@ -1,0 +1,656 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Icons from '@/components/Icons.astro';
+import SystemDiagram from '@/components/SystemDiagram.astro';
+import GuidedStepper from '@/components/GuidedStepper.astro';
+import {
+  SITE,
+  PROOF_METRICS,
+  STACK_MARQUEE,
+  FLAGSHIP_CASES,
+  PORTFOLIO_PROJECTS,
+  EXPERIENCE,
+  EARLIER_EXPERIENCE,
+  EDUCATION,
+  SKILL_GROUPS,
+  CERTIFICATIONS,
+} from '@/data/site';
+
+const countByGroup = {
+  all: PORTFOLIO_PROJECTS.length,
+  cv: PORTFOLIO_PROJECTS.filter((p) => p.filterGroup === 'cv').length,
+  bi: PORTFOLIO_PROJECTS.filter((p) => p.filterGroup === 'bi').length,
+  sql: PORTFOLIO_PROJECTS.filter((p) => p.filterGroup === 'sql').length,
+  python: PORTFOLIO_PROJECTS.filter((p) => p.filterGroup === 'python').length,
+};
+---
+
+<BaseLayout title={`${SITE.name} — ${SITE.role} | SQL, Python, Power BI & Snowflake`}>
+  <!-- HERO (No photo — Analytics Telemetry Panel on right) -->
+  <section id="hero" class="relative pt-28 sm:pt-32 pb-14 sm:pb-20">
+    <div class="max-w-5xl mx-auto px-5 sm:px-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+        <!-- Left copy -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2 rounded-full px-3 py-1 text-[11.5px] font-mono tracking-wide border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]">
+            <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent)] status-dot" aria-hidden="true"></span>
+            <span>{SITE.availability} · {SITE.location}</span>
+          </div>
+
+          <h1 class="font-display text-[clamp(2.4rem,5.2vw,4rem)] font-semibold leading-[1.04] tracking-[-0.035em] text-[var(--text)]">
+            I turn raw data into{' '}
+            <span class="font-serif italic font-normal text-[1.12em] text-[var(--warm)] tracking-[-0.01em]">
+              measurable
+            </span>{' '}
+            business impact.
+          </h1>
+
+          <p class="text-[15.5px] sm:text-base leading-relaxed text-[var(--text-muted)] max-w-xl">
+            <strong class="font-medium text-[var(--text)]">{SITE.name}</strong> — {SITE.role} with{' '}
+            <span class="tabular text-[var(--text)]">3.5+ years</span> shipping hotel FP&amp;A &amp; P&amp;L automation,
+            Snowflake logistics SLA scorecards, and marketing CPA optimization in{' '}
+            <span class="text-[var(--text)]">SQL, Python, Power BI &amp; Tableau</span>.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <a
+              href={SITE.resumeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold bg-[var(--accent)] text-[var(--accent-ink)] hover:brightness-110 transition-all shadow-[0_8px_28px_-10px_rgba(52,211,153,0.6)]"
+            >
+              <Icons name="download" class="w-4 h-4" />
+              <span>Download Resume</span>
+            </a>
+
+            <a
+              href="#projects"
+              class="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium border border-[var(--border-strong)] bg-[var(--bg-card)] text-[var(--text)] hover:border-[var(--accent-border)] hover:text-[var(--accent)] transition-colors"
+            >
+              <span>Browse {PORTFOLIO_PROJECTS.length} Projects</span>
+              <Icons name="arrow-right" class="w-4 h-4" />
+            </a>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-4 pt-2 text-xs text-[var(--text-subtle)]">
+            <a
+              href={SITE.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 hover:text-[var(--text)] transition-colors"
+            >
+              <Icons name="github" class="w-3.5 h-3.5" />
+              <span>GitHub</span>
+            </a>
+            <a
+              href={SITE.linkedinUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 hover:text-[var(--text)] transition-colors"
+            >
+              <Icons name="linkedin" class="w-3.5 h-3.5" />
+              <span>LinkedIn</span>
+            </a>
+            <a
+              href={`mailto:${SITE.email}`}
+              class="inline-flex items-center gap-1.5 hover:text-[var(--text)] transition-colors"
+            >
+              <Icons name="mail" class="w-3.5 h-3.5" />
+              <span>{SITE.email}</span>
+            </a>
+            <a
+              href="/links.html"
+              class="inline-flex items-center gap-1 text-[var(--accent)] hover:underline underline-offset-4 transition-colors"
+            >
+              <span>All Links</span>
+              <Icons name="arrow-up-right" class="w-3.5 h-3.5" />
+            </a>
+          </div>
+        </div>
+
+        <!-- Right: Sleek Analytics Impact Telemetry Card (replaces photo) -->
+        <div class="lg:col-span-5">
+          <div class="surface-card rounded-2xl p-5 sm:p-6 space-y-5 relative overflow-hidden">
+            <div class="flex items-center justify-between border-b border-[var(--border)] pb-3">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-[var(--accent)] status-dot"></span>
+                <span class="font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--text-muted)]">
+                  Analytics Coverage
+                </span>
+              </div>
+              <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent-border)]">
+                3 Domains
+              </span>
+            </div>
+
+            <div class="space-y-3.5">
+              <div class="p-3 rounded-xl bg-[var(--bg)]/70 border border-[var(--border)] space-y-1">
+                <div class="flex items-center justify-between text-xs font-mono">
+                  <span class="text-[var(--accent)]">Hospitality FP&amp;A</span>
+                  <span class="text-[var(--text)] font-semibold tabular">100% audit</span>
+                </div>
+                <p class="text-[12.5px] text-[var(--text-muted)]">
+                  40+ line P&amp;L variance &amp; 6-source Python/SQL reconciliation at Lemon Tree.
+                </p>
+              </div>
+
+              <div class="p-3 rounded-xl bg-[var(--bg)]/70 border border-[var(--border)] space-y-1">
+                <div class="flex items-center justify-between text-xs font-mono">
+                  <span class="text-[var(--accent)]">Logistics &amp; Fleet SLA</span>
+                  <span class="text-[var(--text)] font-semibold tabular">+18% SLA</span>
+                </div>
+                <p class="text-[12.5px] text-[var(--text-muted)]">
+                  1M+ Snowflake shipment records, 5,000+ Rider Scorecard &amp; Power BI self-service.
+                </p>
+              </div>
+
+              <div class="p-3 rounded-xl bg-[var(--bg)]/70 border border-[var(--border)] space-y-1">
+                <div class="flex items-center justify-between text-xs font-mono">
+                  <span class="text-[var(--warm)]">Marketing &amp; Churn</span>
+                  <span class="text-[var(--text)] font-semibold tabular">-22% CPA</span>
+                </div>
+                <p class="text-[12.5px] text-[var(--text-muted)]">
+                  Funnel A/B testing &amp; 200K+ merchant cohort reactivation (+14% in 30 days).
+                </p>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-1 text-[11px] font-mono text-[var(--text-subtle)]">
+              <span>{PORTFOLIO_PROJECTS.length} documented projects</span>
+              <a href="#flagship" class="text-[var(--accent)] hover:underline">Explore tour ↓</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Proof metrics strip -->
+      <div class="mt-12 sm:mt-14 pt-8 border-t border-[var(--border)] grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-y-6 gap-x-4">
+        {PROOF_METRICS.map((m) => (
+          <div class="space-y-1">
+            <div
+              class:list={[
+                'font-display text-2xl sm:text-[26px] font-semibold tracking-tight tabular leading-none',
+                m.highlight ? 'text-[var(--accent)]' : 'text-[var(--text)]',
+              ]}
+            >
+              {m.value}
+            </div>
+            <div class="font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--text-subtle)]">
+              {m.label}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div class="marquee-wrap mt-10 border-y border-[var(--border)] py-3 overflow-hidden" aria-label="Core technologies">
+      <div class="marquee-track flex items-center gap-8 text-[12px] font-mono uppercase tracking-[0.12em] text-[var(--text-subtle)]">
+        {[...STACK_MARQUEE, ...STACK_MARQUEE].map((item) => (
+          <span class="inline-flex items-center gap-8 whitespace-nowrap">
+            <span>{item}</span>
+            <span class="w-1 h-1 rounded-full bg-[var(--accent)]/50" aria-hidden="true"></span>
+          </span>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 01 / FLAGSHIP WORK -->
+  <section id="flagship" class="py-16 sm:py-24">
+    <div class="max-w-5xl mx-auto px-5 sm:px-6">
+      <div class="reveal max-w-2xl mb-12 space-y-3">
+        <p class="font-mono text-[11.5px] uppercase tracking-[0.14em] text-[var(--accent)]">
+          01 / Flagship Analytics Work
+        </p>
+        <h2 class="font-display text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-[var(--text)]">
+          Three production areas that define my impact.
+        </h2>
+        <p class="text-[15px] text-[var(--text-muted)] leading-relaxed">
+          From multi-source financial reconciliations to high-volume Snowflake SLA diagnostics and funnel experimentation.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 gap-6">
+        {FLAGSHIP_CASES.map((sys) => (
+          <article class="reveal surface-card rounded-2xl p-6 sm:p-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
+              <div class="lg:col-span-7 space-y-4">
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <span
+                    class:list={[
+                      'font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded-full border',
+                      sys.accent === 'amber'
+                        ? 'text-[var(--warm)] bg-[var(--warm-soft)] border-[var(--warm-border)]'
+                        : 'text-[var(--accent)] bg-[var(--accent-soft)] border-[var(--accent-border)]',
+                    ]}
+                  >
+                    {sys.index}
+                  </span>
+                  <span class="font-mono text-[11.5px] text-[var(--text-muted)]">{sys.company}</span>
+                  <span class="text-[var(--text-subtle)]">·</span>
+                  <span class="font-mono text-[11.5px] text-[var(--text-subtle)] tabular">{sys.period}</span>
+                </div>
+
+                <h3 class="font-display text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-[var(--text)]">
+                  {sys.title}
+                </h3>
+                <p class="text-[14.5px] leading-relaxed text-[var(--text-muted)]">
+                  {sys.summary}
+                </p>
+
+                <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-[var(--border)] text-[13px]">
+                  <div>
+                    <dt class="font-mono text-[10.5px] uppercase tracking-[0.1em] text-[var(--text-subtle)] mb-1">
+                      Business Challenge
+                    </dt>
+                    <dd class="text-[var(--text-muted)] leading-relaxed">{sys.problem}</dd>
+                  </div>
+                  <div>
+                    <dt class="font-mono text-[10.5px] uppercase tracking-[0.1em] text-[var(--text-subtle)] mb-1">
+                      Analytical Solution
+                    </dt>
+                    <dd class="text-[var(--text-muted)] leading-relaxed">{sys.solution}</dd>
+                  </div>
+                </dl>
+
+                <p class="font-mono text-[11.5px] text-[var(--accent)] pt-1">
+                  ↗ {sys.impact}
+                </p>
+              </div>
+
+              <div class="lg:col-span-5 space-y-4">
+                <div class="rounded-xl p-3 bg-[var(--bg)]/70 border border-[var(--border)]">
+                  <SystemDiagram variant={sys.diagram} />
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  {sys.stack.map((tech) => (
+                    <span class="font-mono text-[11px] px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--text-muted)]">
+                      {tech}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 / ANALYTICS & BI PROJECTS -->
+  <section id="projects" class="py-16 sm:py-24 border-t border-[var(--border)]">
+    <div class="max-w-5xl mx-auto px-5 sm:px-6">
+      <div class="reveal flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+        <div class="max-w-2xl space-y-3">
+          <p class="font-mono text-[11.5px] uppercase tracking-[0.14em] text-[var(--accent)]">
+            02 / Analytics &amp; BI Portfolio
+          </p>
+          <h2 class="font-display text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-[var(--text)]">
+            Interactive dashboards, SQL pipelines &amp; case studies.
+          </h2>
+          <p class="text-[15px] text-[var(--text-muted)] leading-relaxed">
+            Every project ships with reproducible Python/SQL code, recruiter-ready documentation, and live browser dashboards or Power BI embeds.
+          </p>
+        </div>
+
+        <div class="inline-flex flex-wrap items-center p-1 rounded-2xl sm:rounded-full glass-pill shrink-0 self-start" role="tablist" aria-label="Filter projects">
+          <button type="button" data-proj-filter="all" class="proj-tab px-3 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer bg-[var(--accent-soft)] text-[var(--accent)]">
+            All ({countByGroup.all})
+          </button>
+          <button type="button" data-proj-filter="cv" class="proj-tab px-3 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer text-[var(--text-muted)] hover:text-[var(--text)]">
+            CV &amp; Pipelines ({countByGroup.cv})
+          </button>
+          <button type="button" data-proj-filter="bi" class="proj-tab px-3 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer text-[var(--text-muted)] hover:text-[var(--text)]">
+            Power BI &amp; Excel ({countByGroup.bi})
+          </button>
+          <button type="button" data-proj-filter="sql" class="proj-tab px-3 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer text-[var(--text-muted)] hover:text-[var(--text)]">
+            SQL ({countByGroup.sql})
+          </button>
+          <button type="button" data-proj-filter="python" class="proj-tab px-3 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer text-[var(--text-muted)] hover:text-[var(--text)]">
+            Python &amp; EDA ({countByGroup.python})
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {PORTFOLIO_PROJECTS.map((proj) => (
+          <article
+            data-proj-group={proj.filterGroup}
+            class="proj-card surface-card rounded-2xl p-5 flex flex-col justify-between gap-4"
+          >
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono text-[10.5px] uppercase tracking-[0.06em] text-[var(--text-subtle)] truncate">
+                  {proj.category}
+                </span>
+                <span class="font-mono text-[10.5px] px-2 py-0.5 rounded bg-[var(--bg-elevated)] border border-[var(--border)] text-[var(--warm)] tabular shrink-0">
+                  {proj.metric}
+                </span>
+              </div>
+
+              <h3 class="font-display text-[16px] font-semibold text-[var(--text)] leading-snug">
+                {proj.name}
+              </h3>
+
+              <p class="text-[13px] text-[var(--text-muted)] leading-relaxed">
+                {proj.description}
+              </p>
+
+              <div class="flex flex-wrap gap-1 pt-1">
+                {proj.stack.map((tech) => (
+                  <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-[var(--bg-elevated)] border border-[var(--border)] text-[var(--text-subtle)]">
+                    {tech}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-3 border-t border-[var(--border)]">
+              <a
+                href={proj.repoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1 font-mono text-[11px] text-[var(--text-muted)] hover:text-[var(--text)] transition-colors"
+              >
+                <Icons name="github" class="w-3.5 h-3.5" />
+                <span>GitHub</span>
+              </a>
+
+              {proj.demoUrl && (
+                <a
+                  href={proj.demoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[var(--accent)] hover:underline underline-offset-4"
+                >
+                  <span>{proj.demoLabel || 'Live Demo'}</span>
+                  <Icons name="arrow-up-right" class="w-3.5 h-3.5" />
+                </a>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 / EXPERIENCE & STACK -->
+  <section id="experience" class="py-16 sm:py-24 border-t border-[var(--border)]">
+    <div class="max-w-5xl mx-auto px-5 sm:px-6">
+      <div class="reveal max-w-2xl mb-12 space-y-3">
+        <p class="font-mono text-[11.5px] uppercase tracking-[0.14em] text-[var(--accent)]">
+          03 / Experience &amp; Stack
+        </p>
+        <h2 class="font-display text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-[var(--text)]">
+          3.5+ years driving hospitality, logistics &amp; marketing decisions.
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
+        <!-- Timeline -->
+        <div class="lg:col-span-7 space-y-8">
+          {EXPERIENCE.map((exp, idx) => (
+            <div class="reveal relative pl-6 border-l border-[var(--border-strong)]">
+              <span
+                class:list={[
+                  'absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full border-2 border-[var(--bg)]',
+                  idx === 0 ? 'bg-[var(--accent)]' : 'bg-[var(--text-subtle)]',
+                ]}
+                aria-hidden="true"
+              ></span>
+              <div class="flex flex-wrap items-baseline justify-between gap-2 mb-1">
+                <h3 class="font-display text-lg font-semibold text-[var(--text)]">
+                  {exp.role} <span class="text-[var(--text-subtle)] font-normal">@</span>{' '}
+                  <span class="text-[var(--accent)]">{exp.company}</span>
+                </h3>
+                <span class="font-mono text-[11.5px] text-[var(--text-subtle)] tabular">{exp.period}</span>
+              </div>
+              <p class="font-mono text-[11px] text-[var(--text-subtle)] mb-3">{exp.location}</p>
+              <ul class="space-y-2 text-[14px] leading-relaxed text-[var(--text-muted)]">
+                {exp.highlights.map((bullet) => (
+                  <li class="flex gap-2.5">
+                    <span class="mt-2 w-1 h-1 rounded-full bg-[var(--accent)] shrink-0" aria-hidden="true"></span>
+                    <span>{bullet}</span>
+                  </li>
+                ))}
+              </ul>
+              <div class="flex flex-wrap gap-1.5 mt-3">
+                {exp.stack.map((tech) => (
+                  <span class="font-mono text-[10.5px] px-2 py-0.5 rounded bg-[var(--bg-elevated)] border border-[var(--border)] text-[var(--text-subtle)]">
+                    {tech}
+                  </span>
+                ))}
+              </div>
+            </div>
+          ))}
+
+          <div class="reveal pt-4 border-t border-[var(--border)] space-y-3">
+            <p class="text-[13px] text-[var(--text-muted)]">
+              <strong class="text-[var(--text)] font-medium">Earlier Engineering Experience:</strong>{' '}
+              {EARLIER_EXPERIENCE}
+            </p>
+            <div class="flex flex-wrap items-baseline justify-between gap-2 pt-2">
+              <div>
+                <p class="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[var(--text-subtle)] mb-1">
+                  Education
+                </p>
+                <p class="font-display font-semibold text-[15px] text-[var(--text)]">{EDUCATION.degree}</p>
+                <p class="text-[13.5px] text-[var(--text-muted)]">
+                  {EDUCATION.school} · {EDUCATION.location}
+                </p>
+              </div>
+              <span class="font-mono text-[11.5px] text-[var(--text-subtle)] tabular">{EDUCATION.period}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Certifications & Technical Skills -->
+        <aside class="lg:col-span-5 space-y-6">
+          <div class="reveal surface-card rounded-2xl p-5 sm:p-6 space-y-4">
+            <div class="flex items-center gap-2">
+              <Icons name="award" class="w-4 h-4 text-[var(--warm)]" />
+              <h3 class="font-mono text-[11.5px] uppercase tracking-[0.12em] text-[var(--text)]">
+                Certifications
+              </h3>
+            </div>
+            <ul class="space-y-3">
+              {CERTIFICATIONS.map((cert) => (
+                <li>
+                  <a
+                    href={cert.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="block p-3 rounded-xl bg-[var(--bg)]/60 border border-[var(--border)] hover:border-[var(--accent-border)] transition-colors group"
+                  >
+                    <div class="flex items-center justify-between gap-2">
+                      <p class="text-[13.5px] font-medium text-[var(--text)] group-hover:text-[var(--accent)] leading-snug">
+                        {cert.name}
+                      </p>
+                      <Icons name="arrow-up-right" class="w-3.5 h-3.5 text-[var(--text-subtle)] group-hover:text-[var(--accent)] shrink-0" />
+                    </div>
+                    <p class="font-mono text-[11px] text-[var(--text-subtle)] mt-1">
+                      {cert.issuer} · {cert.detail}
+                    </p>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div class="reveal surface-card rounded-2xl p-5 sm:p-6 space-y-4">
+            <h3 class="font-mono text-[11.5px] uppercase tracking-[0.12em] text-[var(--text)]">
+              Technical Skills
+            </h3>
+            <div class="space-y-4">
+              {SKILL_GROUPS.map((group) => (
+                <div>
+                  <p class="font-mono text-[10.5px] uppercase tracking-[0.08em] text-[var(--text-subtle)] mb-2">
+                    {group.label}
+                  </p>
+                  <div class="flex flex-wrap gap-1.5">
+                    {group.items.map((skill) => (
+                      <span class="text-[12px] px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--text-muted)]">
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 / CONTACT -->
+  <section id="contact" class="py-16 sm:py-24 border-t border-[var(--border)]">
+    <div class="max-w-5xl mx-auto px-5 sm:px-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+        <div class="reveal lg:col-span-5 space-y-6">
+          <div class="space-y-3">
+            <p class="font-mono text-[11.5px] uppercase tracking-[0.14em] text-[var(--accent)]">
+              04 / Contact
+            </p>
+            <h2 class="font-display text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-[var(--text)]">
+              Hiring for Data Analytics or BI? Let&rsquo;s connect.
+            </h2>
+            <p class="text-[15px] text-[var(--text-muted)] leading-relaxed">
+              Open to Senior Data Analyst, Business Intelligence, FP&amp;A Analytics, and Analytics Engineering roles.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap gap-2 pt-1">
+            <a
+              href={SITE.resumeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold bg-[var(--accent)] text-[var(--accent-ink)] hover:brightness-110 transition-all"
+            >
+              <Icons name="download" class="w-3.5 h-3.5" /> Resume PDF
+            </a>
+            <a
+              href={SITE.linkedinUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium border border-[var(--border)] bg-[var(--bg-card)] text-[var(--text-muted)] hover:text-[var(--accent)] hover:border-[var(--accent-border)] transition-colors"
+            >
+              <Icons name="linkedin" class="w-3.5 h-3.5" /> LinkedIn
+            </a>
+            <a
+              href={SITE.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium border border-[var(--border)] bg-[var(--bg-card)] text-[var(--text-muted)] hover:text-[var(--accent)] hover:border-[var(--accent-border)] transition-colors"
+            >
+              <Icons name="github" class="w-3.5 h-3.5" /> GitHub
+            </a>
+            <a
+              href="/links.html"
+              class="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)] hover:brightness-110 transition-all"
+            >
+              All Links <Icons name="arrow-up-right" class="w-3.5 h-3.5" />
+            </a>
+          </div>
+        </div>
+
+        <div class="reveal lg:col-span-7 space-y-3">
+          <div class="surface-card rounded-2xl p-5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-10 h-10 rounded-xl bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[var(--accent)] flex items-center justify-center shrink-0">
+                <Icons name="mail" class="w-4 h-4" />
+              </span>
+              <div class="min-w-0">
+                <p class="font-mono text-[10.5px] uppercase tracking-[0.08em] text-[var(--text-subtle)]">Email</p>
+                <a href={`mailto:${SITE.email}`} class="text-sm font-medium text-[var(--text)] hover:text-[var(--accent)] truncate block transition-colors">
+                  {SITE.email}
+                </a>
+              </div>
+            </div>
+            <button
+              type="button"
+              data-copy={SITE.email}
+              class="copy-btn shrink-0 inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-mono border border-[var(--border-strong)] text-[var(--text-muted)] hover:text-[var(--accent)] hover:border-[var(--accent-border)] transition-colors cursor-pointer"
+              aria-label="Copy email address"
+            >
+              <span class="copy-label">Copy</span>
+            </button>
+          </div>
+
+          <div class="surface-card rounded-2xl p-5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-10 h-10 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] text-[var(--text-muted)] flex items-center justify-center shrink-0">
+                <Icons name="map-pin" class="w-4 h-4" />
+              </span>
+              <div>
+                <p class="font-mono text-[10.5px] uppercase tracking-[0.08em] text-[var(--text-subtle)]">Location &amp; Phone</p>
+                <p class="text-sm font-medium text-[var(--text)]">{SITE.location} · {SITE.phone}</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              data-copy={SITE.phone}
+              class="copy-btn shrink-0 inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-mono border border-[var(--border-strong)] text-[var(--text-muted)] hover:text-[var(--accent)] hover:border-[var(--accent-border)] transition-colors cursor-pointer"
+              aria-label="Copy phone number"
+            >
+              <span class="copy-label">Copy</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <GuidedStepper />
+</BaseLayout>
+
+<script>
+  function initHomeInteractions() {
+    const projTabs = document.querySelectorAll<HTMLButtonElement>('.proj-tab');
+    const projCards = document.querySelectorAll<HTMLElement>('.proj-card');
+    projTabs.forEach((tab) => {
+      if (tab.dataset.bound) return;
+      tab.dataset.bound = 'true';
+      tab.addEventListener('click', () => {
+        const filter = tab.dataset.projFilter || 'all';
+        projTabs.forEach((t) => {
+          const active = t === tab;
+          t.classList.toggle('bg-[var(--accent-soft)]', active);
+          t.classList.toggle('text-[var(--accent)]', active);
+          t.classList.toggle('text-[var(--text-muted)]', !active);
+        });
+        projCards.forEach((card) => {
+          const grp = card.dataset.projGroup;
+          card.classList.toggle('hidden', filter !== 'all' && grp !== filter);
+        });
+      });
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('.copy-btn').forEach((btn) => {
+      if (btn.dataset.bound) return;
+      btn.dataset.bound = 'true';
+      btn.addEventListener('click', async () => {
+        const val = btn.dataset.copy;
+        if (!val) return;
+        try {
+          await navigator.clipboard.writeText(val);
+          const label = btn.querySelector('.copy-label');
+          if (label) {
+            const orig = label.textContent;
+            label.textContent = 'Copied!';
+            btn.classList.add('text-[var(--accent)]', 'border-[var(--accent-border)]');
+            setTimeout(() => {
+              label.textContent = orig;
+              btn.classList.remove('text-[var(--accent)]', 'border-[var(--accent-border)]');
+            }, 1800);
+          }
+        } catch {
+          window.prompt('Copy value:', val);
+        }
+      });
+    });
+  }
+
+  initHomeInteractions();
+  document.addEventListener('astro:after-swap', initHomeInteractions);
+</script>

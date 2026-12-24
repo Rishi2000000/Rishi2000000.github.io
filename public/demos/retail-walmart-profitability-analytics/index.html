@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Retail &amp; Walmart Sales-Profitability Analytics — Rishi Kumar | Data Analyst</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #080a0d; --bg-elevated: #0e1217; --bg-card: rgba(15,19,24,0.88);
+      --border: rgba(255,255,255,0.09); --text: #f3f5f7; --text-muted: #a1aab6;
+      --text-subtle: #6e7784; --accent: #34d399; --accent-soft: rgba(52,211,153,0.12);
+      --accent-border: rgba(52,211,153,0.3); --warm: #f59e0b; --warm-soft: rgba(245,158,11,0.12);
+      --sky: #38bdf8; --rose: #fb7185;
+    }
+    :root[data-theme="light"] {
+      --bg: #f6f7f6; --bg-elevated: #ffffff; --bg-card: rgba(255,255,255,0.92);
+      --border: rgba(14,19,24,0.1); --text: #0e1318; --text-muted: #4b5563;
+      --text-subtle: #64707f; --accent: #059669; --accent-soft: rgba(5,150,105,0.09);
+      --accent-border: rgba(5,150,105,0.28); --warm: #d97706; --warm-soft: rgba(217,119,6,0.1);
+      --sky: #0284c7; --rose: #e11d48;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: Inter, system-ui, -apple-system, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.55;
+      background-image: radial-gradient(600px circle at 80% 5%, rgba(52,211,153,0.09), transparent 60%);
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 64px; }
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding-bottom: 20px; border-bottom: 1px solid var(--border); margin-bottom: 28px;
+    }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
+      font-size: 12px; font-weight: 600; text-decoration: none; cursor: pointer;
+      border: 1px solid var(--border); background: var(--bg-elevated); color: var(--text-muted);
+    }
+    .pill:hover { border-color: var(--accent-border); color: var(--accent); }
+    .pill.primary { background: var(--accent); color: #041b13; border-color: transparent; }
+    .badge {
+      display: inline-block; font-family: ui-monospace, monospace; font-size: 11px;
+      text-transform: uppercase; letter-spacing: 0.08em; padding: 4px 10px; border-radius: 999px;
+      color: var(--accent); background: var(--accent-soft); border: 1px solid var(--accent-border);
+    }
+    h1 { font-size: clamp(1.7rem, 3.2vw, 2.5rem); margin: 10px 0 8px; letter-spacing: -0.02em; }
+    .subtitle { color: var(--text-muted); max-width: 780px; margin: 0 0 16px; font-size: 15px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+    .tag {
+      font-family: ui-monospace, monospace; font-size: 11px; padding: 4px 10px;
+      border-radius: 6px; background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text-muted);
+    }
+    .kpis {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px; margin-bottom: 26px;
+    }
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 18px;
+    }
+    .kpi-val { font-size: 1.7rem; font-weight: 700; font-variant-numeric: tabular-nums; margin-bottom: 4px; }
+    .kpi-val.accent { color: var(--accent); }
+    .kpi-val.warm { color: var(--warm); }
+    .kpi-lbl { font-family: ui-monospace, monospace; font-size: 11px; text-transform: uppercase; color: var(--text-subtle); }
+    .kpi-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+    .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; margin-bottom: 26px; }
+    .chart-box { position: relative; height: 290px; }
+    h2 { font-size: 1.05rem; margin: 0 0 12px; font-weight: 600; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; margin-bottom: 26px; }
+    ul.insights { margin: 0; padding-left: 18px; color: var(--text-muted); font-size: 14px; }
+    ul.insights li { margin-bottom: 8px; }
+    pre {
+      margin: 0; padding: 14px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border);
+      overflow-x: auto; font-size: 12px; color: var(--text-muted); max-height: 290px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    th { font-family: ui-monospace, monospace; font-size: 11px; text-transform: uppercase; color: var(--text-subtle); }
+    .tbl-wrap { overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a class="pill" href="../../index.html">← Portfolio</a>
+        <a class="pill primary" href="https://github.com/Rishi2000000/retail-walmart-profitability-analytics" target="_blank" rel="noopener noreferrer">GitHub Repo ↗</a>
+        
+      </div>
+      <button id="themeBtn" class="pill" type="button">Toggle Light/Dark</button>
+    </div>
+
+    <span class="badge">Retail BI · Margin Leakage &amp; Discount Elasticity</span>
+    <h1>Retail &amp; Walmart Sales-Profitability Analytics</h1>
+    <p class="subtitle">Modernized Python, SQL &amp; Excel profitability investigation across 5,009 orders ($2,297,201 sales), uncovering $135,376 profit erosion from heavy discounting.</p>
+    <div class="tags"><span class="tag">Python</span><span class="tag">SQL</span><span class="tag">OpenPyXL</span><span class="tag">Margin Analysis</span><span class="tag">Pareto Ranking</span><span class="tag">Excel Reporting</span></div>
+
+    <section class="kpis"><div class="card"><div class="kpi-val ">$2,297,201</div><div class="kpi-lbl">Total Sales</div><div class="kpi-sub">5,009 orders</div></div><div class="card"><div class="kpi-val accent">$286,397</div><div class="kpi-lbl">Net Profit</div><div class="kpi-sub">12.47% blended margin</div></div><div class="card"><div class="kpi-val warm">-$135,376</div><div class="kpi-lbl">20%+ Discount Loss</div><div class="kpi-sub">Profit erosion in deep-cut tier</div></div><div class="card"><div class="kpi-val warm">3</div><div class="kpi-lbl">Loss Sub-Categories</div><div class="kpi-sub">Tables, Bookcases, Supplies</div></div></section>
+
+    <section class="charts">
+      <div class="card">
+        <h2>Profit ($) by Discount Band</h2>
+        <div class="chart-box"><canvas id="chart1"></canvas></div>
+      </div>
+      <div class="card">
+        <h2>Yearly Sales &amp; Profit Growth ($)</h2>
+        <div class="chart-box"><canvas id="chart2"></canvas></div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <h2>Key Analytical Findings &amp; Recommendations</h2>
+        <ul class="insights"><li>Orders discounted above 20% generate steep net losses (-$135K+ combined), erasing margin gains from full-price SKUs.</li><li>Tables and Bookcases consistently show negative margins despite strong top-line revenue due to freight &amp; promo stacking.</li><li>Exports an automated formatted Excel profitability workbook alongside reproducible SQLite queries.</li></ul>
+      </div>
+      <div class="card">
+        <h2>Retail Margin SQL (sql/retail_profitability.sql)</h2>
+        <pre><code>-- Retail &amp; Walmart Profitability &amp; Discount Erosion SQL Queries
+
+-- 1. Sub-Category Sales, Profit &amp; Margin Ranking
+SELECT
+    category,
+    sub_category,
+    COUNT(*) AS line_items,
+    ROUND(SUM(sales), 2) AS total_sales,
+    ROUND(SUM(profit), 2) AS total_profit,
+    ROUND(100.0 * SUM(profit) / NULLIF(SUM(sales), 0), 2) AS margin_pct,
+    ROUND(AVG(discount) * 100, 1) AS avg_discount_pct
+FROM retail_orders
+GROUP BY category, sub_category
+ORDER BY total_profit DESC;
+
+-- 2. Regional Revenue &amp; Margin Comparison
+SELECT
+    region,
+    COUNT(DISTINCT order_id) AS unique_orders,
+    ROUND(SUM(sales), 2) AS total_sales,
+    ROUND(SUM(profit), 2) AS total_profit,
+    ROUND(100.0 * SUM(profit) / NULLIF(SUM(sales), 0), 2) AS margin_pct
+FROM retail_orders
+GROUP BY region
+ORDER BY total_sales DESC;
+</code></pre>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Top &amp; Bottom Sub-Categories by Profit</h2>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Category</th><th>Sub-Category</th><th>Sales ($)</th><th>Profit ($)</th><th>Margin %</th><th>Avg Disc %</th></tr></thead>
+          <tbody><tr><td>Technology</td><td>Copiers</td><td>$149,528</td><td>$55,618</td><td>37.2%</td><td>16.2%</td></tr><tr><td>Technology</td><td>Phones</td><td>$330,007</td><td>$44,516</td><td>13.49%</td><td>15.5%</td></tr><tr><td>Technology</td><td>Accessories</td><td>$167,380</td><td>$41,937</td><td>25.05%</td><td>7.8%</td></tr><tr><td>Office Supplies</td><td>Paper</td><td>$78,479</td><td>$34,054</td><td>43.39%</td><td>7.5%</td></tr><tr><td>Office Supplies</td><td>Binders</td><td>$203,413</td><td>$30,222</td><td>14.86%</td><td>37.2%</td></tr><tr><td>Furniture</td><td>Chairs</td><td>$328,449</td><td>$26,590</td><td>8.1%</td><td>17.0%</td></tr><tr><td>Office Supplies</td><td>Storage</td><td>$223,844</td><td>$21,279</td><td>9.51%</td><td>7.5%</td></tr><tr><td>Office Supplies</td><td>Appliances</td><td>$107,532</td><td>$18,138</td><td>16.87%</td><td>16.7%</td></tr><tr><td>Furniture</td><td>Furnishings</td><td>$91,705</td><td>$13,059</td><td>14.24%</td><td>13.8%</td></tr><tr><td>Office Supplies</td><td>Envelopes</td><td>$16,476</td><td>$6,964</td><td>42.27%</td><td>8.0%</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const SPEC = {"chart1": {"title": "Profit ($) by Discount Band", "type": "bar", "labels": ["0% (Full Price)", "1-20% (Moderate)", "21-40% (Heavy)", "41%+ (Deep Cut)"], "datasets": [{"label": "Profit ($)", "data": [320988.0, 100785.0, -35817.0, -99559.0], "color": "#f59e0b"}]}, "chart2": {"title": "Yearly Sales & Profit Growth ($)", "type": "line", "labels": ["2014", "2015", "2016", "2017"], "datasets": [{"label": "Sales ($)", "data": [484247.0, 470533.0, 609206.0, 733215.0], "color": "#38bdf8"}, {"label": "Profit ($)", "data": [49544.0, 61619.0, 81795.0, 93439.0], "color": "#34d399"}]}};
+    const btn = document.getElementById('themeBtn');
+    const saved = localStorage.getItem('theme') || 'dark';
+    document.documentElement.setAttribute('data-theme', saved);
+    btn.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+      renderCharts();
+    });
+
+    let c1, c2;
+    function renderCharts() {
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      const txt = isLight ? '#4b5563' : '#a1aab6';
+      const grid = isLight ? 'rgba(14,19,24,0.08)' : 'rgba(255,255,255,0.08)';
+      if (c1) c1.destroy();
+      if (c2) c2.destroy();
+
+      const palette = ['#34d399', '#f59e0b', '#38bdf8', '#a78bfa', '#fb7185', '#2dd4bf'];
+      const makeCfg = (ch) => ({
+        type: ch.type,
+        data: {
+          labels: ch.labels,
+          datasets: ch.datasets.map((ds, i) => ({
+            label: ds.label,
+            data: ds.data,
+            backgroundColor: ch.type === 'doughnut' ? palette : (ds.color || palette[i % palette.length] + 'bb'),
+            borderColor: ch.type === 'doughnut' ? 'transparent' : (ds.color || palette[i % palette.length]),
+            borderWidth: ch.type === 'line' ? 2.5 : 1,
+            tension: 0.32,
+            borderRadius: ch.type === 'bar' ? 6 : 0,
+            fill: ch.type === 'line' ? false : true,
+          }))
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          indexAxis: ch.horizontal ? 'y' : 'x',
+          plugins: {
+            legend: { labels: { color: txt, boxWidth: 12 } }
+          },
+          scales: ch.type === 'doughnut' ? {} : {
+            x: { ticks: { color: txt }, grid: { color: grid } },
+            y: { ticks: { color: txt }, grid: { color: grid } }
+          }
+        }
+      });
+      c1 = new Chart(document.getElementById('chart1'), makeCfg(SPEC.chart1));
+      c2 = new Chart(document.getElementById('chart2'), makeCfg(SPEC.chart2));
+    }
+    renderCharts();
+  </script>
+</body>
+</html>

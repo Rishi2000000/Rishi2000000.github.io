@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Automated Python Data Cleaning &amp; Quality Scorecard — Rishi Kumar | Data Analyst</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #080a0d; --bg-elevated: #0e1217; --bg-card: rgba(15,19,24,0.88);
+      --border: rgba(255,255,255,0.09); --text: #f3f5f7; --text-muted: #a1aab6;
+      --text-subtle: #6e7784; --accent: #34d399; --accent-soft: rgba(52,211,153,0.12);
+      --accent-border: rgba(52,211,153,0.3); --warm: #f59e0b; --warm-soft: rgba(245,158,11,0.12);
+      --sky: #38bdf8; --rose: #fb7185;
+    }
+    :root[data-theme="light"] {
+      --bg: #f6f7f6; --bg-elevated: #ffffff; --bg-card: rgba(255,255,255,0.92);
+      --border: rgba(14,19,24,0.1); --text: #0e1318; --text-muted: #4b5563;
+      --text-subtle: #64707f; --accent: #059669; --accent-soft: rgba(5,150,105,0.09);
+      --accent-border: rgba(5,150,105,0.28); --warm: #d97706; --warm-soft: rgba(217,119,6,0.1);
+      --sky: #0284c7; --rose: #e11d48;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: Inter, system-ui, -apple-system, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.55;
+      background-image: radial-gradient(600px circle at 80% 5%, rgba(52,211,153,0.09), transparent 60%);
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 64px; }
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding-bottom: 20px; border-bottom: 1px solid var(--border); margin-bottom: 28px;
+    }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
+      font-size: 12px; font-weight: 600; text-decoration: none; cursor: pointer;
+      border: 1px solid var(--border); background: var(--bg-elevated); color: var(--text-muted);
+    }
+    .pill:hover { border-color: var(--accent-border); color: var(--accent); }
+    .pill.primary { background: var(--accent); color: #041b13; border-color: transparent; }
+    .badge {
+      display: inline-block; font-family: ui-monospace, monospace; font-size: 11px;
+      text-transform: uppercase; letter-spacing: 0.08em; padding: 4px 10px; border-radius: 999px;
+      color: var(--accent); background: var(--accent-soft); border: 1px solid var(--accent-border);
+    }
+    h1 { font-size: clamp(1.7rem, 3.2vw, 2.5rem); margin: 10px 0 8px; letter-spacing: -0.02em; }
+    .subtitle { color: var(--text-muted); max-width: 780px; margin: 0 0 16px; font-size: 15px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+    .tag {
+      font-family: ui-monospace, monospace; font-size: 11px; padding: 4px 10px;
+      border-radius: 6px; background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text-muted);
+    }
+    .kpis {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px; margin-bottom: 26px;
+    }
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 18px;
+    }
+    .kpi-val { font-size: 1.7rem; font-weight: 700; font-variant-numeric: tabular-nums; margin-bottom: 4px; }
+    .kpi-val.accent { color: var(--accent); }
+    .kpi-val.warm { color: var(--warm); }
+    .kpi-lbl { font-family: ui-monospace, monospace; font-size: 11px; text-transform: uppercase; color: var(--text-subtle); }
+    .kpi-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+    .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; margin-bottom: 26px; }
+    .chart-box { position: relative; height: 290px; }
+    h2 { font-size: 1.05rem; margin: 0 0 12px; font-weight: 600; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; margin-bottom: 26px; }
+    ul.insights { margin: 0; padding-left: 18px; color: var(--text-muted); font-size: 14px; }
+    ul.insights li { margin-bottom: 8px; }
+    pre {
+      margin: 0; padding: 14px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border);
+      overflow-x: auto; font-size: 12px; color: var(--text-muted); max-height: 290px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    th { font-family: ui-monospace, monospace; font-size: 11px; text-transform: uppercase; color: var(--text-subtle); }
+    .tbl-wrap { overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a class="pill" href="../../index.html">← Portfolio</a>
+        <a class="pill primary" href="https://github.com/Rishi2000000/python-data-cleaning-pipeline" target="_blank" rel="noopener noreferrer">GitHub Repo ↗</a>
+        
+      </div>
+      <button id="themeBtn" class="pill" type="button">Toggle Light/Dark</button>
+    </div>
+
+    <span class="badge">Data Hygiene · Deduplication &amp; Schema Guard</span>
+    <h1>Automated Python Data Cleaning &amp; Quality Scorecard</h1>
+    <p class="subtitle">Deterministic Python cleaning pipeline resolving 1,868 anomalies across 4,820 raw multi-format records, lifting Data Quality Score from 61.2% to 100.0%.</p>
+    <div class="tags"><span class="tag">Python</span><span class="tag">Pandas</span><span class="tag">Regex Normalization</span><span class="tag">Deduplication</span><span class="tag">Data Quality</span></div>
+
+    <section class="kpis"><div class="card"><div class="kpi-val ">4,820</div><div class="kpi-lbl">Raw Rows Ingested</div><div class="kpi-sub">4,500 clean unique rows</div></div><div class="card"><div class="kpi-val warm">320</div><div class="kpi-lbl">Duplicates Removed</div><div class="kpi-sub">Primary-key deduplication</div></div><div class="card"><div class="kpi-val accent">61.2% -&gt; 100.0%</div><div class="kpi-lbl">Data Quality Score</div><div class="kpi-sub">1,868 issues fixed</div></div><div class="card"><div class="kpi-val accent">4 / 4</div><div class="kpi-lbl">Validation Checks Passed</div><div class="kpi-sub">Dates, currency, strings, keys</div></div></section>
+
+    <section class="charts">
+      <div class="card">
+        <h2>Anomalies Remediated by Quality Rule</h2>
+        <div class="chart-box"><canvas id="chart1"></canvas></div>
+      </div>
+      <div class="card">
+        <h2>Cleaned Records by Acquisition Channel</h2>
+        <div class="chart-box"><canvas id="chart2"></canvas></div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <h2>Key Analytical Findings &amp; Recommendations</h2>
+        <ul class="insights"><li>Normalizes mixed currency prefixes (INR, $, commas) and winsorizes/imputes impossible negative values (-99999).</li><li>Standardizes inconsistent city casing/whitespace and parses heterogeneous date strings with fallback tracking.</li><li>Emits a reproducible JSON Data Quality Scorecard on every run to prevent silent downstream dashboard corruption.</li></ul>
+      </div>
+      <div class="card">
+        <h2>Cleaning Pipeline (src/data_cleaning_pipeline.py)</h2>
+        <pre><code> == 0 else (f&quot;${v:.2f}&quot; if i % 4 == 1 else (None if i % 25 == 0 else str(round(v, 2))))
+                for i, v in enumerate(np.abs(rng.normal(2400, 950, size=n_rows)))
+            ],
+        }
+    )
+    # Inject 320 exact &amp; near-duplicate rows plus 45 negative/extreme anomalies
+    dups = base.sample(n=320, random_state=seed)
+    dirty = pd.concat([base, dups], ignore_index=True)
+    anomaly_idx = rng.choice(len(dirty), size=45, replace=False)
+    dirty.loc[anomaly_idx, &quot;amount_raw&quot;] = &quot;-99999&quot;
+    return dirty
+
+
+def clean_currency(val: object) -&gt; float | None:
+    if pd.isna(val):
+        return None
+    s = re.sub(r&quot;[^\d.\-]&quot;, &quot;&quot;, str(val))
+    try:
+        num = float(s)
+        return num if 0 &lt;= num &lt;= 50000 else None
+    except ValueError:
+        return None
+
+
+def run_cleaning_pipeline() -&gt; dict:
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+
+    raw = generate_dirty_dataset()
+    raw.to_csv(DATA_DIR / &quot;raw_dirty_transactions.csv&quot;, index=False)
+
+    raw_rows = len(raw)
+    dup_count = int(raw.duplicated(subset=[&quot;record_id&quot;]).sum())
+    null_city_raw = int(raw[&quot;city&quot;].isna().sum())
+
+    df = raw.drop_duplicates(subset=[&quot;record_id&quot;], keep=&quot;first&quot;).copy()
+    df[&quot;city_clean&quot;] = df[&quot;city&quot;].fillna(&quot;Unknown&quot;).astype(str).str.strip().str.title()
+    df[&quot;channel_clean&quot;] = (
+     </code></pre>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Before vs After Data Quality Audit Scorecard</h2>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Quality Rule</th><th>Raw Issues</th><th>Post-Clean Issues</th><th>Status</th></tr></thead>
+          <tbody><tr><td>Duplicate Primary Keys</td><td>320</td><td>0</td><td>Resolved</td></tr><tr><td>Null / Unstandardized Cities</td><td>1030</td><td>0</td><td>Resolved</td></tr><tr><td>Malformed / Missing Dates</td><td>388</td><td>0</td><td>Resolved</td></tr><tr><td>Currency Strings &amp; Outliers</td><td>130</td><td>0</td><td>Resolved</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const SPEC = {"chart1": {"title": "Anomalies Remediated by Quality Rule", "type": "bar", "labels": ["Duplicate Primary Keys", "Null / Unstandardized Cities", "Malformed / Missing Dates", "Currency Strings & Outliers"], "datasets": [{"label": "Issues Fixed", "data": [320, 1030, 388, 130], "color": "#f59e0b"}]}, "chart2": {"title": "Cleaned Records by Acquisition Channel", "type": "doughnut", "labels": ["Partner API", "Direct", "Web Portal", "Unclassified"], "datasets": [{"label": "Records", "data": [1591, 1588, 1099, 222]}]}};
+    const btn = document.getElementById('themeBtn');
+    const saved = localStorage.getItem('theme') || 'dark';
+    document.documentElement.setAttribute('data-theme', saved);
+    btn.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+      renderCharts();
+    });
+
+    let c1, c2;
+    function renderCharts() {
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      const txt = isLight ? '#4b5563' : '#a1aab6';
+      const grid = isLight ? 'rgba(14,19,24,0.08)' : 'rgba(255,255,255,0.08)';
+      if (c1) c1.destroy();
+      if (c2) c2.destroy();
+
+      const palette = ['#34d399', '#f59e0b', '#38bdf8', '#a78bfa', '#fb7185', '#2dd4bf'];
+      const makeCfg = (ch) => ({
+        type: ch.type,
+        data: {
+          labels: ch.labels,
+          datasets: ch.datasets.map((ds, i) => ({
+            label: ds.label,
+            data: ds.data,
+            backgroundColor: ch.type === 'doughnut' ? palette : (ds.color || palette[i % palette.length] + 'bb'),
+            borderColor: ch.type === 'doughnut' ? 'transparent' : (ds.color || palette[i % palette.length]),
+            borderWidth: ch.type === 'line' ? 2.5 : 1,
+            tension: 0.32,
+            borderRadius: ch.type === 'bar' ? 6 : 0,
+            fill: ch.type === 'line' ? false : true,
+          }))
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          indexAxis: ch.horizontal ? 'y' : 'x',
+          plugins: {
+            legend: { labels: { color: txt, boxWidth: 12 } }
+          },
+          scales: ch.type === 'doughnut' ? {} : {
+            x: { ticks: { color: txt }, grid: { color: grid } },
+            y: { ticks: { color: txt }, grid: { color: grid } }
+          }
+        }
+      });
+      c1 = new Chart(document.getElementById('chart1'), makeCfg(SPEC.chart1));
+      c2 = new Chart(document.getElementById('chart2'), makeCfg(SPEC.chart2));
+    }
+    renderCharts();
+  </script>
+</body>
+</html>
