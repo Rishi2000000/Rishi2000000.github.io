@@ -443,16 +443,16 @@ export const SKILL_GROUPS: SkillGroup[] = [
 
 export const CERTIFICATIONS: Certification[] = [
   {
-    name: 'Advanced SQL Certification',
-    issuer: 'HackerRank',
-    detail: 'Verified Credential · Window Functions, CTEs & Query Tuning',
-    url: 'https://www.hackerrank.com/certificates/fb4b0f33bc28',
-  },
-  {
     name: 'Data Analyst Bootcamp',
     issuer: 'Function Up',
-    detail: 'Verified Certificate · SQL, Python, Power BI & Excel',
+    detail: 'SQL, Python, Power BI & Advanced Excel',
     url: 'https://drive.google.com/file/d/1MlbpXW-bQ5KQkFU6tHtEQEHGODtfgK2b/view?usp=sharing',
+  },
+  {
+    name: 'Advanced SQL',
+    issuer: 'HackerRank',
+    detail: 'Window Functions, CTEs & Query Optimization',
+    url: 'https://www.hackerrank.com/certificates/fb4b0f33bc28',
   },
 ];
 
@@ -547,5 +547,6 @@ export const TOUR_STEPS = [
   { id: 'flagship', label: 'Flagship Work' },
   { id: 'projects', label: 'Projects' },
   { id: 'experience', label: 'Experience' },
+  { id: 'certifications', label: 'Certifications & CV' },
   { id: 'contact', label: 'Contact' },
 ] as const;
