@@ -1,8 +1,10 @@
 ---
+import { Image } from 'astro:assets';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Icons from '@/components/Icons.astro';
 import SystemDiagram from '@/components/SystemDiagram.astro';
 import GuidedStepper from '@/components/GuidedStepper.astro';
+import portraitImg from '@/assets/portrait.jpg';
 import {
   SITE,
   PROOF_METRICS,
@@ -26,12 +28,12 @@ const countByGroup = {
 ---
 
 <BaseLayout title={`${SITE.name} — ${SITE.role} | SQL, Python, Power BI & Snowflake`}>
-  <!-- HERO (No photo — Analytics Telemetry Panel on right) -->
+  <!-- HERO -->
   <section id="hero" class="relative pt-28 sm:pt-32 pb-14 sm:pb-20">
     <div class="max-w-5xl mx-auto px-5 sm:px-6">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
         <!-- Left copy -->
-        <div class="lg:col-span-7 space-y-6">
+        <div class="lg:col-span-7 space-y-6 order-2 lg:order-1">
           <div class="inline-flex items-center gap-2 rounded-full px-3 py-1 text-[11.5px] font-mono tracking-wide border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]">
             <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent)] status-dot" aria-hidden="true"></span>
             <span>{SITE.availability} · {SITE.location}</span>
@@ -108,56 +110,32 @@ const countByGroup = {
           </div>
         </div>
 
-        <!-- Right: Sleek Analytics Impact Telemetry Card (replaces photo) -->
-        <div class="lg:col-span-5">
-          <div class="surface-card rounded-2xl p-5 sm:p-6 space-y-5 relative overflow-hidden">
-            <div class="flex items-center justify-between border-b border-[var(--border)] pb-3">
-              <div class="flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-[var(--accent)] status-dot"></span>
-                <span class="font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--text-muted)]">
-                  Analytics Coverage
-                </span>
-              </div>
-              <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent-border)]">
-                3 Domains
+        <!-- Right portrait (vignette-blended into obsidian dark bg; framed cleanly in light mode) -->
+        <div class="lg:col-span-5 flex justify-center lg:justify-end order-1 lg:order-2">
+          <div class="portrait-stage relative w-full max-w-[300px] sm:max-w-[350px] lg:max-w-[390px] aspect-square">
+            <div
+              class="pointer-events-none absolute -inset-4 rounded-full bg-[radial-gradient(circle_at_54%_42%,rgba(52,211,153,0.18),transparent_62%)] -z-10 blur-2xl"
+              aria-hidden="true"
+            ></div>
+
+            <Image
+              src={portraitImg}
+              alt="Rishi Kumar — Data Analyst and Business Intelligence Specialist"
+              width={460}
+              height={460}
+              format="webp"
+              quality={88}
+              loading="eager"
+              fetchpriority="high"
+              class="portrait-img w-full h-full object-cover object-top select-none"
+            />
+            <div class="portrait-bottom-fade pointer-events-none absolute inset-0" aria-hidden="true"></div>
+
+            <div class="absolute bottom-3 left-1/2 -translate-x-1/2 glass-pill rounded-full px-3.5 py-1.5 flex items-center gap-2 whitespace-nowrap shadow-lg">
+              <Icons name="database" class="w-3.5 h-3.5 text-[var(--accent)]" />
+              <span class="font-mono text-[11px] text-[var(--text)]">
+                3.5+ yrs · <span class="text-[var(--accent)]">SQL · Python · Power BI</span>
               </span>
-            </div>
-
-            <div class="space-y-3.5">
-              <div class="p-3 rounded-xl bg-[var(--bg)]/70 border border-[var(--border)] space-y-1">
-                <div class="flex items-center justify-between text-xs font-mono">
-                  <span class="text-[var(--accent)]">Hospitality FP&amp;A</span>
-                  <span class="text-[var(--text)] font-semibold tabular">100% audit</span>
-                </div>
-                <p class="text-[12.5px] text-[var(--text-muted)]">
-                  40+ line P&amp;L variance &amp; 6-source Python/SQL reconciliation at Lemon Tree.
-                </p>
-              </div>
-
-              <div class="p-3 rounded-xl bg-[var(--bg)]/70 border border-[var(--border)] space-y-1">
-                <div class="flex items-center justify-between text-xs font-mono">
-                  <span class="text-[var(--accent)]">Logistics &amp; Fleet SLA</span>
-                  <span class="text-[var(--text)] font-semibold tabular">+18% SLA</span>
-                </div>
-                <p class="text-[12.5px] text-[var(--text-muted)]">
-                  1M+ Snowflake shipment records, 5,000+ Rider Scorecard &amp; Power BI self-service.
-                </p>
-              </div>
-
-              <div class="p-3 rounded-xl bg-[var(--bg)]/70 border border-[var(--border)] space-y-1">
-                <div class="flex items-center justify-between text-xs font-mono">
-                  <span class="text-[var(--warm)]">Marketing &amp; Churn</span>
-                  <span class="text-[var(--text)] font-semibold tabular">-22% CPA</span>
-                </div>
-                <p class="text-[12.5px] text-[var(--text-muted)]">
-                  Funnel A/B testing &amp; 200K+ merchant cohort reactivation (+14% in 30 days).
-                </p>
-              </div>
-            </div>
-
-            <div class="flex items-center justify-between pt-1 text-[11px] font-mono text-[var(--text-subtle)]">
-              <span>{PORTFOLIO_PROJECTS.length} documented projects</span>
-              <a href="#flagship" class="text-[var(--accent)] hover:underline">Explore tour ↓</a>
             </div>
           </div>
         </div>

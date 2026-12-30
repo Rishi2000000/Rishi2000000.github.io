@@ -1,6 +1,8 @@
 ---
+import { Image } from 'astro:assets';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Icons from '@/components/Icons.astro';
+import portraitImg from '@/assets/portrait.jpg';
 import { SITE, LINKS, type LinkItem } from '@/data/site';
 
 const groupOrder: LinkItem['group'][] = [
@@ -22,12 +24,19 @@ const grouped = groupOrder.map((group) => ({
 >
   <section class="pt-28 sm:pt-32 pb-16">
     <div class="max-w-2xl mx-auto px-5 sm:px-6 space-y-10">
-      <!-- Profile header (no photo — crisp RK monogram badge) -->
+      <!-- Integrated profile header -->
       <div class="text-center space-y-4">
-        <div class="w-20 h-20 mx-auto rounded-2xl bg-[var(--accent-soft)] border border-[var(--accent-border)] flex items-center justify-center shadow-[0_12px_36px_-12px_rgba(52,211,153,0.45)]">
-          <span class="font-display text-2xl font-bold tracking-tight text-[var(--accent)]">
-            {SITE.initials}
-          </span>
+        <div class="relative w-24 h-24 mx-auto rounded-full p-0.5 bg-gradient-to-br from-[var(--accent)]/70 via-white/15 to-[var(--warm)]/40 shadow-[0_12px_36px_-12px_rgba(52,211,153,0.45)]">
+          <Image
+            src={portraitImg}
+            alt="Rishi Kumar"
+            width={192}
+            height={192}
+            format="webp"
+            quality={90}
+            loading="eager"
+            class="w-full h-full rounded-full object-cover object-top bg-[#080a0d]"
+          />
         </div>
 
         <div class="space-y-2">

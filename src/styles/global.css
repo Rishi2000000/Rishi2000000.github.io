@@ -122,25 +122,27 @@
   backdrop-filter: blur(20px);
 }
 
-/* Hero portrait pairing — pure black studio shot blends right into obsidian */
+/* Hero portrait pairing — smooth radial vignette + bottom dissolve into obsidian */
 .portrait-stage {
   position: relative;
   isolation: isolate;
 }
 
 .portrait-img {
-  mask-image: radial-gradient(ellipse 68% 72% at 54% 48%, #000 42%, transparent 94%);
-  -webkit-mask-image: radial-gradient(ellipse 68% 72% at 54% 48%, #000 42%, transparent 94%);
-  mix-blend-mode: lighten;
+  mask-image: radial-gradient(ellipse 44% 62% at 49% 46%, #000 36%, rgba(0, 0, 0, 0.66) 58%, rgba(0, 0, 0, 0.14) 78%, transparent 92%);
+  -webkit-mask-image: radial-gradient(ellipse 44% 62% at 49% 46%, #000 36%, rgba(0, 0, 0, 0.66) 58%, rgba(0, 0, 0, 0.14) 78%, transparent 92%);
+  filter: contrast(1.04) brightness(0.95);
 }
 
 .portrait-bottom-fade {
-  background: transparent;
+  background:
+    linear-gradient(to top, var(--bg) 5%, rgba(8, 10, 13, 0.78) 22%, transparent 45%),
+    radial-gradient(ellipse 52% 64% at 49% 44%, transparent 42%, rgba(8, 10, 13, 0.62) 72%, var(--bg) 90%);
 }
 
-/* In light mode, frame the dark studio portrait intentionally instead of lighten-blending */
+/* In light mode, frame the portrait intentionally with a crisp bottom scrim for the badge */
 :root[data-theme="light"] .portrait-stage {
-  background: radial-gradient(circle at 60% 36%, #1c222a 0%, #090c10 72%);
+  background: radial-gradient(circle at 55% 36%, #1c222a 0%, #090c10 72%);
   border: 1px solid var(--border-strong);
   border-radius: 1.75rem;
   box-shadow: 0 28px 60px -28px rgba(14, 19, 24, 0.32);
@@ -149,6 +151,7 @@
 
 :root[data-theme="light"] .portrait-img {
   mix-blend-mode: normal;
+  filter: none;
   mask-image: linear-gradient(to top, transparent 0%, #000 14%, #000 100%);
   -webkit-mask-image: linear-gradient(to top, transparent 0%, #000 14%, #000 100%);
 }
